@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Щелкунчик: Снежная оборона</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="pops"></div>
+
+  <header id="hud" hidden>
+    <div class="ribbon" id="hud-level"></div>
+    <div class="tag wave" id="hud-wave" hidden></div>
+    <div class="tag sweets"><span aria-hidden="true">🍬</span><b id="hud-sweets"></b></div>
+    <div class="tag score"><small data-t="score"></small><b id="hud-score"></b></div>
+    <div class="tag snowfall" id="hud-snowfall" hidden>❄</div>
+    <div class="spacer"></div>
+    <div class="tag" id="hud-crowns" hidden><span aria-hidden="true">👑</span><b id="hud-crowns-n"></b></div>
+    <div class="tag"><span aria-hidden="true">👠</span><b id="hud-slipper"></b></div>
+    <div class="nut" id="hud-bite"><span data-t="bite"></span><kbd>E</kbd></div>
+    <div class="jar" id="hud-ult"><span class="fill"></span><span class="label" data-t="ult"></span><kbd>Q</kbd></div>
+    <div class="tag sound" id="hud-sound"></div>
+  </header>
+  <p id="hint" hidden></p>
+
+  <section class="screen menu" id="screen-menu">
+    <div class="poster">
+      <nav class="langs">
+        <button data-lang="kk">Қаз</button>
+        <button data-lang="ru">Рус</button>
+        <button data-lang="en">Eng</button>
+      </nav>
+      <h1 data-t="title"></h1>
+      <p class="lead" data-t="subtitle"></p>
+      <div class="row">
+        <button class="stamp" id="btn-play" data-t="play"></button>
+        <button class="plain" id="btn-faces" data-t="facesBtn"></button>
+      </div>
+      <p class="keys" data-t="controlsKeys"></p>
+      <h2 data-t="records"></h2>
+      <ol class="records"></ol>
+    </div>
+    <p class="note" data-t="note"></p>
+  </section>
+
+  <section class="screen center" id="screen-faces" hidden>
+    <div class="poster faces">
+      <h1 data-t="facesTitle"></h1>
+      <div class="faces-grid">
+        <div class="faces-cam">
+          <div class="cam-box" id="cam-box">
+            <video id="cam-video" playsinline muted></video>
+            <div class="cam-ring"></div>
+            <p id="cam-msg"></p>
+          </div>
+          <div class="row">
+            <button class="stamp" id="btn-cam"></button>
+            <label class="plain upload"><span data-t="upload"></span><input type="file" id="face-file" accept="image/*" multiple hidden></label>
+          </div>
+        </div>
+        <div class="faces-pick">
+          <h2 data-t="facesGallery"></h2>
+          <div class="gallery" id="face-gallery"></div>
+          <h2 data-t="facesWho"></h2>
+          <div id="face-roles"></div>
+        </div>
+      </div>
+      <div class="row faces-foot">
+        <p class="keys" data-t="facesNote"></p>
+        <button class="plain" id="btn-faces-done" data-t="done"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen center" id="screen-level" hidden>
+    <div class="poster small">
+      <h1 id="level-title"></h1>
+      <p class="lead" id="level-score"></p>
+      <p class="next-name" id="level-next"></p>
+      <button class="stamp" id="btn-next" data-t="next"></button>
+    </div>
+  </section>
+
+  <section class="screen center" id="screen-over" hidden>
+    <div class="poster small">
+      <h1 id="over-title"></h1>
+      <p class="lead" id="over-score"></p>
+      <p class="record" id="over-record"></p>
+      <div class="row">
+        <button class="stamp" id="btn-restart" data-t="restart"></button>
+        <button class="plain" id="btn-menu" data-t="menu"></button>
+      </div>
+      <h2 data-t="records"></h2>
+      <ol class="records"></ol>
+    </div>
+  </section>
+
+  <div class="touch">
+    <button data-hold="ArrowLeft" aria-label="left">◀</button>
+    <button data-hold="ArrowRight" aria-label="right">▶</button>
+    <span class="gap"></span>
+    <button id="btn-ult" aria-label="avalanche">🌨</button>
+    <button id="btn-bite" aria-label="crack">🌰</button>
+    <button id="btn-slipper" aria-label="slipper">👠</button>
+    <button data-hold="Space" class="roll" aria-label="roll">❄</button>
+  </div>
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
