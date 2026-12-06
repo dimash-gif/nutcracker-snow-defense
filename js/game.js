@@ -18,22 +18,23 @@ const CROWN_SIZE = 22;      // ball radius needed to knock a crown off the Mouse
 const SHELL_SIZE = 20;      // ball radius needed to crack a walnut shell
 const BITE_RANGE = 60;
 const BITE_COOLDOWN = 0.6;
+const THROW_COOLDOWN = 1.2;  // seconds after a throw before the next snowball can be started
 
 // Each level is a list of waves; every wave is bigger and faster than the one before.
 // mix: share of each mouse kind; general: the wave brings one Mouse General.
 const LEVELS = [
   { snowRate: 70, wind: 0, startSnow: 18, tutorial: true,
-    waves: [{ count: 7, interval: 4.5, speed: [38, 50], mix: { normal: 1 } }] },
+    waves: [{ count: 8, interval: 4.2, speed: [38, 50], mix: { normal: 1 } }] },
   { snowRate: 110, wind: -60, startSnow: 10,
     waves: [
-      { count: 6, interval: 2.8, speed: [45, 58], mix: { normal: 0.7, runner: 0.3 } },
-      { count: 8, interval: 2.3, speed: [50, 64], mix: { normal: 0.5, runner: 0.3, nut: 0.2 } },
-      { count: 10, interval: 2.0, speed: [55, 70], mix: { normal: 0.4, runner: 0.35, nut: 0.25 }, general: true },
+      { count: 8, interval: 2.4, speed: [45, 58], mix: { normal: 0.7, runner: 0.3 } },
+      { count: 11, interval: 2.0, speed: [50, 64], mix: { normal: 0.5, runner: 0.3, nut: 0.2 } },
+      { count: 14, interval: 1.7, speed: [55, 70], mix: { normal: 0.4, runner: 0.35, nut: 0.25 }, general: true },
     ] },
   { snowRate: 130, wind: 0, startSnow: 22, king: true,
     waves: [
-      { count: 7, interval: 2.6, speed: [48, 62], mix: { normal: 0.5, runner: 0.3, nut: 0.2 } },
-      { count: 9, interval: 2.4, speed: [52, 68], mix: { normal: 0.4, runner: 0.3, nut: 0.3 }, general: true, king: true },
+      { count: 9, interval: 2.2, speed: [48, 62], mix: { normal: 0.5, runner: 0.3, nut: 0.2 } },
+      { count: 12, interval: 2.0, speed: [52, 68], mix: { normal: 0.4, runner: 0.3, nut: 0.3 }, general: true, king: true },
     ] },
 ];
 const SPEED_BY_KIND = { normal: 1, runner: 1.6, nut: 0.8, general: 0.7 };
@@ -77,6 +78,7 @@ let shownHints = new Set();
 let minerHelmet = false;
 let result = null;
 let needRelease = false;    // after a held ball breaks, Space must be released before a new one
+let throwTimer = 0;         // > 0 while the next snowball is not ready
 let biteTimer = 0;          // > 0 while the jaw is open or cooling down
 let shake = 0;
 let hitStop = 0;
@@ -161,6 +163,7 @@ updateSpeedButton();
   king = null;
   slipper = null;
   slippersLeft = 1;
+  throwTimer = 0;
   spawned = 0;
   spawnTimer = L.tutorial ? 999 : 3;   // the tutorial waits for the first launch
   waveIndex = 0;
@@ -256,10 +259,11 @@ function updatePlayer(dt) {
   player.x = clamp(player.x + dir * speed * dt, 150, 900);
   player.step += Math.abs(player.x - oldX) * 0.08;
   biteTimer = Math.max(0, biteTimer - dt);
+  throwTimer = Math.max(0, throwTimer - dt);
 
   if (!rolling) needRelease = false;
   let held = balls.find((b) => b.held);
-  if (rolling && !held && !needRelease) {
+  if (rolling && !held && !needRelease && throwTimer === 0) {
     held = { x: player.x + player.facing * 26, r: 7, held: true, vx: 0, spin: 0, hits: 0 };
     balls.push(held);
   }
@@ -278,6 +282,7 @@ function updatePlayer(dt) {
     if (!rolling) {
       held.held = false;
       held.vx = player.facing * 260;
+      throwTimer = THROW_COOLDOWN;
       setRolling(false);
       sfx("launch");
       launchedOnce = true;
@@ -690,6 +695,7 @@ function updateHud() {
   $("hud-crowns").hidden = !king;
   if (king) $("hud-crowns-n").textContent = `${king.crowns}/7`;
   $("hud-bite").style.setProperty("--ready", biteTimer > 0 ? 1 - biteTimer / BITE_COOLDOWN : 1);
+  $("hud-ball").style.setProperty("--ready", throwTimer > 0 ? 1 - throwTimer / THROW_COOLDOWN : 1);
   $("hud-snowfall").hidden = snowfallTimer <= 0;
   const L = LEVELS[level];
   $("hud-wave").hidden = L.waves.length < 2;

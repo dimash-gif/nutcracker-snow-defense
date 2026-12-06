@@ -1,6 +1,7 @@
 // All player-facing text in three languages. Keys are used by game.js and index.html.
 export const TEXT = {
   ru: {
+    ballTag: "Ком",
     speed: "Скорость игры (F)",
     paused: "Пауза",
     resume: "Продолжить",
@@ -69,6 +70,7 @@ export const TEXT = {
     combo: "Комбо",
   },
   kk: {
+    ballTag: "Кесек",
     speed: "Ойын жылдамдығы (F)",
     paused: "Үзіліс",
     resume: "Жалғастыру",
@@ -137,6 +139,7 @@ export const TEXT = {
     combo: "Комбо",
   },
   en: {
+    ballTag: "Ball",
     speed: "Game speed (F)",
     paused: "Paused",
     resume: "Resume",
